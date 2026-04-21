@@ -1,0 +1,17 @@
+# Build
+FROM maven:3.9-eclipse-temurin-17-alpine AS build
+WORKDIR /build
+COPY pom.xml .
+COPY src ./src
+RUN mvn -B -q -DskipTests package
+
+# Runtime
+FROM eclipse-temurin:17-jre-alpine
+RUN apk add --no-cache curl
+WORKDIR /app
+COPY --from=build /build/target/*.jar app.jar
+EXPOSE 8080
+ENV NOVASHOP_CSV_BASE_PATH=/data
+HEALTHCHECK --interval=10s --timeout=5s --start-period=90s --retries=5 \
+  CMD curl -fsS http://127.0.0.1:8080/actuator/health || exit 1
+ENTRYPOINT ["java", "-jar", "app.jar"]

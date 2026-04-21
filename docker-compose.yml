@@ -1,0 +1,33 @@
+# Backend + frontend + volume somente leitura com os CSV na raiz do repositório.
+# Uso: na raiz do repo, com Docker instalado:
+#   docker compose up --build
+# Dashboard: http://localhost:8082  |  API direta: http://localhost:8080
+# Health da API: GET http://localhost:8080/actuator/health
+services:
+  api:
+    build:
+      context: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      NOVASHOP_CSV_BASE_PATH: /data
+    volumes:
+      - type: bind
+        source: .
+        target: /data
+        read_only: true
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 90s
+
+  web:
+    build:
+      context: ./frontend
+    ports:
+      - "8082:80"
+    depends_on:
+      api:
+        condition: service_healthy

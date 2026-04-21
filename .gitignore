@@ -1,0 +1,29 @@
+# Maven / Java
+backend/target/
+*.class
+
+# Node
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Test / relatórios
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+backend/target/site/
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Ambiente local
+.env
+.env.local

@@ -1,0 +1,2 @@
+id,pedido_id,cliente_id,categoria_problema,data_abertura,data_resolucao,status
+1,1,1,dúvida,2024-01-10,,aberto

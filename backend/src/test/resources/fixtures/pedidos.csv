@@ -1,0 +1,2 @@
+id,cliente_id,data_pedido,status,valor_total,canal_venda,cupom_desconto
+1,1,2024-01-15,entregue,100.0,site,não

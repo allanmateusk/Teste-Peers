@@ -1,0 +1,11 @@
+{
+  "name": "teste-peers-novashop",
+  "private": true,
+  "description": "Script único para subir API + dashboard em desenvolvimento",
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"mvn -f backend/pom.xml -q spring-boot:run\" \"npm run dev --prefix frontend\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
