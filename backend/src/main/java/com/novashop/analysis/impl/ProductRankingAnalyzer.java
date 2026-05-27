@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class ProductRankingAnalyzer implements IProductRankingAnalyzer {
+  private static final String DEFAULT_PRODUCT_PREFIX = "produto_";
 
   @Override
   public List<AnalysisReportDto.TopProdutoDto> analyze(NovaShopDataset dataset) {
@@ -32,8 +33,8 @@ public class ProductRankingAnalyzer implements IProductRankingAnalyzer {
         .map(
             e -> {
               long pid = e.getKey();
-              Produto pr = dataset.produtosPorId().get(pid);
-              String nome = pr != null ? pr.nome() : "produto_" + pid;
+                Produto pr = dataset.produtosPorId().get(pid);
+                String nome = pr != null ? pr.nome() : DEFAULT_PRODUCT_PREFIX + pid;
               return new AnalysisReportDto.TopProdutoDto(
                   pid, nome, e.getValue(), receitaPorProduto.getOrDefault(pid, 0.0));
             })
