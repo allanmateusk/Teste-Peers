@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 public class OrderReconciliationAnalyzer implements IOrderReconciliationAnalyzer {
 
   private static final double LIMIAR_PERCENT = 10.0;
+  private static final int TOP_EXAMPLES = 5;
 
   @Override
   public AnalysisReportDto.ReconciliacaoValorDto analyze(NovaShopDataset dataset) {
@@ -52,18 +53,23 @@ public class OrderReconciliationAnalyzer implements IOrderReconciliationAnalyzer
     double media = comPeso > 0 ? somaPercent / comPeso : 0;
 
     divergencias.sort(Comparator.comparingDouble((Divergencia d) -> d.divPct).reversed());
-    List<String> exemplos = new ArrayList<>();
-    for (int i = 0; i < Math.min(5, divergencias.size()); i++) {
-      Divergencia d = divergencias.get(i);
-      exemplos.add(
-          String.format(
-              "Pedido %d: divergência %.2f%% (valor_total=%.2f, soma_pesos_linhas=%.2f)",
-              d.pedidoId(), d.divPct, d.valorTotal(), d.rawSum));
-    }
+    List<String> exemplos = buildExemplos(divergencias);
 
     return new AnalysisReportDto.ReconciliacaoValorDto(
         comPeso, acima, LIMIAR_PERCENT, media, exemplos);
   }
 
   private record Divergencia(long pedidoId, double divPct, double valorTotal, double rawSum) {}
+
+  private List<String> buildExemplos(List<Divergencia> divergencias) {
+    List<String> exemplos = new ArrayList<>();
+    for (int i = 0; i < Math.min(TOP_EXAMPLES, divergencias.size()); i++) {
+      Divergencia d = divergencias.get(i);
+      exemplos.add(
+          String.format(
+              "Pedido %d: divergência %.2f%% (valor_total=%.2f, soma_pesos_linhas=%.2f)",
+              d.pedidoId(), d.divPct, d.valorTotal(), d.rawSum));
+    }
+    return exemplos;
+  }
 }

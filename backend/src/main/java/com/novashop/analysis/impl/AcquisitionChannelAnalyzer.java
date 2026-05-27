@@ -14,6 +14,9 @@ import org.springframework.stereotype.Service;
 @Service
 public class AcquisitionChannelAnalyzer implements IAcquisitionChannelAnalyzer {
 
+  private static final String STATUS_CANCELADO = "cancelado";
+  private static final String UNKNOWN_CANAL = "UNKNOWN";
+
   @Override
   public List<AnalysisReportDto.CanalAquisicaoDto> analyze(NovaShopDataset dataset) {
     Map<String, Long> totalPorCanal = new HashMap<>();
@@ -26,8 +29,11 @@ public class AcquisitionChannelAnalyzer implements IAcquisitionChannelAnalyzer {
         continue;
       }
       String canal = c.canalAquisicao();
+      if (canal == null || canal.isBlank()) {
+        canal = UNKNOWN_CANAL;
+      }
       totalPorCanal.merge(canal, 1L, Long::sum);
-      if ("cancelado".equalsIgnoreCase(p.status())) {
+      if (STATUS_CANCELADO.equalsIgnoreCase(p.status())) {
         cancelPorCanal.merge(canal, 1L, Long::sum);
       }
       valoresPorCanal.computeIfAbsent(canal, k -> new ArrayList<>()).add(p.valorTotal());
